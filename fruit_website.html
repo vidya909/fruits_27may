@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FruitVerse – Explore the World of Fruits</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+
+  <style>
+    /* ===== CSS VARIABLES ===== */
+    :root {
+      --primary:   #e8523a;
+      --accent:    #f7b731;
+      --green:     #2ecc71;
+      --dark:      #1a1a2e;
+      --light-bg:  #fffaf4;
+      --card-bg:   #ffffff;
+      --text:      #2d2d2d;
+      --muted:     #777;
+      --radius:    16px;
+      --shadow:    0 8px 30px rgba(0,0,0,0.10);
+    }
+
+    /* Dark Mode Variables */
+    body.dark-mode {
+      --light-bg:  #121212;
+      --card-bg:   #1e1e2e;
+      --text:      #f0f0f0;
+      --muted:     #aaa;
+      --shadow:    0 8px 30px rgba(0,0,0,0.4);
+    }
+
+    /* ===== BASE ===== */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--light-bg);
+      color: var(--text);
+      transition: background 0.3s, color 0.3s;
+    }
+    h1, h2, h3 { font-family: 'Playfair Display', serif; }
+
+    /* ===== NAVBAR ===== */
+    .navbar {
+      background: var(--card-bg);
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+      padding: 14px 0;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    .navbar-brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      color: var(--primary) !important;
+      font-weight: 900;
+    }
+    .navbar-brand span { color: var(--accent); }
+    .nav-link {
+      color: var(--text) !important;
+      font-weight: 500;
+      margin: 0 6px;
+      transition: color 0.2s;
+    }
+    .nav-link:hover { color: var(--primary) !important; }
+    .btn-theme {
+      background: none;
+      border: 2px solid var(--accent);
+      border-radius: 50px;
+      padding: 4px 14px;
+      color: var(--accent);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-theme:hover { background: var(--accent); color: #fff; }
+
+    /* ===== HERO ===== */
+    .hero {
+      background: linear-gradient(135deg, #fff5e6 0%, #ffe0cc 60%, #ffd6e7 100%);
+      padding: 90px 0 70px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    body.dark-mode .hero {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    }
+    .hero::before {
+      content: "🍉🍋🍓🍇🥭🍊";
+      font-size: 5rem;
+      position: absolute;
+      top: -20px; left: -40px;
+      opacity: 0.08;
+      letter-spacing: 10px;
+      transform: rotate(-15deg);
+      pointer-events: none;
+    }
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      color: var(--primary);
+      line-height: 1.15;
+    }
+    .hero h1 span { color: var(--accent); }
+    .hero p {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 540px;
+      margin: 18px auto 30px;
+    }
+    .hero-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .btn-primary-custom {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      padding: 12px 32px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      text-decoration: none;
+    }
+    .btn-primary-custom:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(232,82,58,0.3);
+      color: #fff;
+    }
+    .btn-outline-custom {
+      background: transparent;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+      border-radius: 50px;
+      padding: 12px 32px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+    .btn-outline-custom:hover { background: var(--primary); color: #fff; }
+
+    /* Emoji bounce */
+    .hero-emoji { font-size: 3.5rem; animation: bounce 2s infinite; display: inline-block; }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+
+    /* ===== SEARCH BAR ===== */
+    .search-section {
+      background: var(--card-bg);
+      padding: 30px 0;
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+    }
+    .search-wrapper {
+      position: relative;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    .search-wrapper input {
+      width: 100%;
+      padding: 14px 20px 14px 48px;
+      border: 2px solid #eee;
+      border-radius: 50px;
+      font-size: 1rem;
+      background: var(--light-bg);
+      color: var(--text);
+      outline: none;
+      transition: border 0.2s;
+    }
+    .search-wrapper input:focus { border-color: var(--primary); }
+    .search-wrapper .search-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 1.2rem;
+    }
+
+    /* ===== FILTER TABS ===== */
+    .filter-section { padding: 28px 0 10px; }
+    .filter-btn {
+      border: 2px solid #eee;
+      background: var(--card-bg);
+      color: var(--text);
+      border-radius: 50px;
+      padding: 8px 22px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin: 4px;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* ===== FRUIT CARDS ===== */
+    .fruits-section { padding: 30px 0 60px; }
+    .section-title {
+      font-size: 2rem;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .section-title span { color: var(--primary); }
+    .section-sub { color: var(--muted); margin-bottom: 30px; }
+
+    .fruit-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: transform 0.25s, box-shadow 0.25s;
+      cursor: pointer;
+      height: 100%;
+    }
+    .fruit-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.14);
+    }
+    .fruit-card .card-img-top {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      background: linear-gradient(135deg, #fff5e6, #ffe0cc);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 5rem;
+    }
+    .fruit-emoji-img {
+      height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 5rem;
+      background: linear-gradient(135deg, #fff5e6, #ffe0cc);
+    }
+    body.dark-mode .fruit-emoji-img {
+      background: linear-gradient(135deg, #2a1a2e, #1e2a3e);
+    }
+    .fruit-card .card-body { padding: 18px; }
+    .fruit-card .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      margin-bottom: 6px;
+    }
+    .fruit-card .card-text { color: var(--muted); font-size: 0.88rem; margin-bottom: 12px; }
+    .fruit-price {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--green);
+    }
+    .badge-season {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 50px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    .btn-details {
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 50px;
+      padding: 7px 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn-details:hover { opacity: 0.85; }
+
+    /* ===== MODAL ===== */
+    .modal-content {
+      background: var(--card-bg);
+      color: var(--text);
+      border-radius: var(--radius);
+      border: none;
+    }
+    .modal-header { border-bottom: 1px solid rgba(0,0,0,0.08); }
+    .modal-title { font-family: 'Playfair Display', serif; font-size: 1.5rem; }
+    .nutrition-bar { margin-bottom: 10px; }
+    .nutrition-bar label { font-size: 0.85rem; color: var(--muted); }
+    .progress { height: 8px; border-radius: 50px; }
+    .progress-bar { background: var(--primary); border-radius: 50px; }
+
+    /* ===== SEASONAL SECTION ===== */
+    .season-section { padding: 50px 0; background: var(--card-bg); }
+    .season-card {
+      border-radius: var(--radius);
+      padding: 28px 20px;
+      text-align: center;
+      transition: transform 0.2s;
+    }
+    .season-card:hover { transform: translateY(-4px); }
+    .season-card.summer { background: linear-gradient(135deg, #fff3cd, #ffe0a0); }
+    .season-card.winter { background: linear-gradient(135deg, #cce5ff, #b8daff); }
+    .season-card.monsoon { background: linear-gradient(135deg, #d4edda, #b8d9c4); }
+    .season-card.allseason { background: linear-gradient(135deg, #f8d7da, #f5c6cb); }
+    .season-card h4 { font-family: 'Playfair Display', serif; font-size: 1.2rem; margin: 10px 0 6px; }
+    .season-card p { font-size: 0.85rem; color: #555; margin: 0; }
+
+    /* ===== CONTACT SECTION ===== */
+    .contact-section { padding: 60px 0; }
+    .contact-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 40px;
+      box-shadow: var(--shadow);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .form-control, .form-select {
+      border-radius: 10px;
+      border: 2px solid #eee;
+      padding: 12px 16px;
+      font-size: 0.95rem;
+      background: var(--light-bg);
+      color: var(--text);
+      transition: border 0.2s;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--primary);
+      box-shadow: none;
+      background: var(--light-bg);
+      color: var(--text);
+    }
+    .form-label { font-weight: 500; margin-bottom: 6px; }
+    .error-msg { color: var(--primary); font-size: 0.82rem; margin-top: 4px; display: none; }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: var(--dark);
+      color: #ccc;
+      padding: 40px 0 20px;
+    }
+    footer h5 { font-family: 'Playfair Display', serif; color: #fff; margin-bottom: 12px; }
+    footer a { color: #aaa; text-decoration: none; display: block; margin-bottom: 6px; font-size: 0.9rem; }
+    footer a:hover { color: var(--accent); }
+    .footer-bottom { border-top: 1px solid #333; margin-top: 30px; padding-top: 18px; text-align: center; font-size: 0.85rem; color: #666; }
+    .social-icon { font-size: 1.4rem; margin-right: 12px; color: #aaa; transition: color 0.2s; }
+    .social-icon:hover { color: var(--accent); }
+
+    /* ===== CART TOAST ===== */
+    .cart-count {
+      position: absolute;
+      top: -6px; right: -6px;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 50%;
+      width: 18px; height: 18px;
+      font-size: 0.7rem;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700;
+    }
+    .cart-icon-wrap { position: relative; display: inline-block; }
+
+    /* ===== ANIMATIONS ===== */
+    .fade-in { animation: fadeIn 0.5s ease forwards; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    .hidden { display: none !important; }
+
+    /* Responsive */
+    @media (max-width: 576px) {
+      .hero { padding: 60px 0 50px; }
+      .contact-card { padding: 24px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="#">🍃 Fruit<span>Verse</span></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto align-items-center">
+        <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="#fruits">Fruits</a></li>
+        <li class="nav-item"><a class="nav-link" href="#seasons">Seasonal</a></li>
+        <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+        <li class="nav-item ms-2">
+          <div class="cart-icon-wrap">
+            <button class="btn-theme" onclick="showCart()">
+              <i class="bi bi-bag"></i> Cart <span class="cart-count" id="cartCount">0</span>
+            </button>
+          </div>
+        </li>
+        <li class="nav-item ms-2">
+          <button class="btn-theme" onclick="toggleDark()">
+            <i class="bi bi-moon-stars" id="themeIcon"></i>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section class="hero" id="home">
+  <div class="container">
+    <div class="hero-emoji mb-3">🍓</div>
+    <h1>Discover the World of<br><span>Fresh Fruits</span></h1>
+    <p>Explore nutritional facts, health benefits, seasonal availability, and shop the freshest fruits.</p>
+    <div class="hero-btns">
+      <a href="#fruits" class="btn-primary-custom">🍊 Explore Fruits</a>
+      <a href="#contact" class="btn-outline-custom">Get in Touch</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SEARCH ===== -->
+<section class="search-section" id="fruits">
+  <div class="container">
+    <div class="search-wrapper">
+      <i class="bi bi-search search-icon"></i>
+      <input type="text" id="searchInput" placeholder="Search for a fruit... e.g. Mango" oninput="filterFruits()"/>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FILTER TABS ===== -->
+<section class="filter-section">
+  <div class="container text-center">
+    <button class="filter-btn active" onclick="setFilter('all', this)">🌿 All</button>
+    <button class="filter-btn" onclick="setFilter('tropical', this)">🌴 Tropical</button>
+    <button class="filter-btn" onclick="setFilter('citrus', this)">🍋 Citrus</button>
+    <button class="filter-btn" onclick="setFilter('berries', this)">🫐 Berries</button>
+    <button class="filter-btn" onclick="setFilter('stone', this)">🍑 Stone Fruits</button>
+  </div>
+</section>
+
+<!-- ===== FRUIT GALLERY ===== -->
+<section class="fruits-section">
+  <div class="container">
+    <h2 class="section-title">Our <span>Fruit</span> Collection</h2>
+    <p class="section-sub">Click on any fruit to see nutritional details and health benefits.</p>
+    <div class="row g-4" id="fruitGrid">
+      <!-- Cards injected by JavaScript -->
+    </div>
+    <p class="text-center mt-4" id="noResults" style="display:none; color:var(--muted);">
+      🍂 No fruits found. Try a different search!
+    </p>
+  </div>
+</section>
+
+<!-- ===== SEASONAL SECTION ===== -->
+<section class="season-section" id="seasons">
+  <div class="container">
+    <h2 class="section-title text-center mb-2">Seasonal <span>Availability</span></h2>
+    <p class="text-center section-sub mb-4">Know when to enjoy each fruit at its freshest!</p>
+    <div class="row g-3">
+      <div class="col-sm-6 col-lg-3">
+        <div class="season-card summer">
+          <div style="font-size:2.5rem">☀️</div>
+          <h4>Summer</h4>
+          <p>Mango, Watermelon, Lychee, Jackfruit</p>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="season-card winter">
+          <div style="font-size:2.5rem">❄️</div>
+          <h4>Winter</h4>
+          <p>Orange, Guava, Strawberry, Pear</p>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="season-card monsoon">
+          <div style="font-size:2.5rem">🌧️</div>
+          <h4>Monsoon</h4>
+          <p>Plum, Peach, Pineapple, Cherries</p>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="season-card allseason">
+          <div style="font-size:2.5rem">🌸</div>
+          <h4>All Season</h4>
+          <p>Banana, Apple, Papaya, Grapes</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CONTACT SECTION ===== -->
+<section class="contact-section" id="contact">
+  <div class="container">
+    <h2 class="section-title text-center mb-2">Get In <span>Touch</span></h2>
+    <p class="text-center section-sub mb-4">Have questions or feedback? We'd love to hear from you!</p>
+    <div class="contact-card">
+      <div class="mb-3">
+        <label class="form-label">Full Name *</label>
+        <input type="text" class="form-control" id="name" placeholder="Your name"/>
+        <div class="error-msg" id="nameErr">Please enter your name.</div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Email Address *</label>
+        <input type="email" class="form-control" id="email" placeholder="you@email.com"/>
+        <div class="error-msg" id="emailErr">Please enter a valid email.</div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Topic</label>
+        <select class="form-select" id="topic">
+          <option value="">-- Select a topic --</option>
+          <option>Fruit Information</option>
+          <option>Order / Delivery</option>
+          <option>Feedback</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Message *</label>
+        <textarea class="form-control" id="message" rows="4" placeholder="Write your message here..."></textarea>
+        <div class="error-msg" id="msgErr">Please enter a message.</div>
+      </div>
+      <button class="btn-primary-custom w-100" onclick="submitForm()">
+        <i class="bi bi-send me-2"></i>Send Message
+      </button>
+      <div id="formSuccess" style="display:none;" class="alert alert-success mt-3 border-0 rounded-3">
+        ✅ Thank you! Your message has been sent successfully.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="container">
+    <div class="row">
+      <div class="col-md-4 mb-4">
+        <h5>🍃 FruitVerse</h5>
+        <p style="font-size:0.9rem; color:#aaa;">Your go-to destination for exploring fresh fruits, their nutrition, and health benefits.</p>
+        <div class="mt-3">
+          <a href="#" class="social-icon"><i class="bi bi-instagram"></i></a>
+          <a href="#" class="social-icon"><i class="bi bi-facebook"></i></a>
+          <a href="#" class="social-icon"><i class="bi bi-twitter-x"></i></a>
+        </div>
+      </div>
+      <div class="col-md-4 mb-4">
+        <h5>Quick Links</h5>
+        <a href="#home">Home</a>
+        <a href="#fruits">Fruits Gallery</a>
+        <a href="#seasons">Seasonal Guide</a>
+        <a href="#contact">Contact Us</a>
+      </div>
+      <div class="col-md-4 mb-4">
+        <h5>Categories</h5>
+        <a href="#">Tropical Fruits</a>
+        <a href="#">Citrus Fruits</a>
+        <a href="#">Berries</a>
+        <a href="#">Stone Fruits</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      © 2024 FruitVerse. Built with ❤️ using HTML, CSS, Bootstrap & JavaScript.
+    </div>
+  </div>
+</footer>
+
+<!-- ===== FRUIT DETAIL MODAL ===== -->
+<div class="modal fade" id="fruitModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalTitle">Fruit Name</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer border-0">
+        <button class="btn-details" id="modalCartBtn">🛒 Add to Cart</button>
+        <button type="button" class="btn-outline-custom" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CART TOAST ===== -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  <div id="cartToast" class="toast align-items-center border-0" role="alert" style="background: var(--green); color:#fff;">
+    <div class="d-flex">
+      <div class="toast-body fw-bold" id="toastMsg">Added to cart!</div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap 5 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  /* ===== FRUIT DATA ===== */
+  const fruits = [
+    {
+      id: 1, name: "Mango", emoji: "🥭", category: "tropical",
+      description: "The king of fruits! Sweet, juicy and rich in tropical flavour.",
+      price: "₹80/kg", season: "Summer",
+      benefits: ["Rich in Vitamin C", "Boosts immunity", "Good for digestion", "High in antioxidants"],
+      nutrition: { Calories: 60, Vitamin_C: 75, Fiber: 40, Sugar: 55 },
+      funFact: "India is the world's largest producer of mangoes! 🇮🇳"
+    },
+    {
+      id: 2, name: "Strawberry", emoji: "🍓", category: "berries",
+      description: "Bright red berries packed with vitamins and antioxidants.",
+      price: "₹120/punnet", season: "Winter",
+      benefits: ["Boosts heart health", "Regulates blood sugar", "High in Vitamin C", "Anti-inflammatory"],
+      nutrition: { Calories: 30, Vitamin_C: 90, Fiber: 25, Sugar: 30 },
+      funFact: "Strawberries are the only fruit with seeds on the outside! 🌱"
+    },
+    {
+      id: 3, name: "Orange", emoji: "🍊", category: "citrus",
+      description: "A citrus classic loaded with vitamin C and refreshing flavour.",
+      price: "₹60/kg", season: "Winter",
+      benefits: ["Immune booster", "Great for skin", "Reduces cholesterol", "High in folate"],
+      nutrition: { Calories: 45, Vitamin_C: 95, Fiber: 35, Sugar: 40 },
+      funFact: "Oranges are a hybrid of pomelo and mandarin. 🍋"
+    },
+    {
+      id: 4, name: "Banana", emoji: "🍌", category: "tropical",
+      description: "Nature's energy bar – potassium-rich and always in season.",
+      price: "₹40/dozen", season: "All Season",
+      benefits: ["Instant energy", "Rich in potassium", "Supports heart health", "Good for muscles"],
+      nutrition: { Calories: 89, Vitamin_C: 15, Fiber: 30, Sugar: 50 },
+      funFact: "Bananas are technically berries, while strawberries are not! 🍓"
+    },
+    {
+      id: 5, name: "Watermelon", emoji: "🍉", category: "tropical",
+      description: "92% water and 100% refreshing – the perfect summer fruit.",
+      price: "₹20/kg", season: "Summer",
+      benefits: ["Keeps you hydrated", "Rich in lycopene", "Low in calories", "Good for kidneys"],
+      nutrition: { Calories: 30, Vitamin_C: 20, Fiber: 10, Sugar: 35 },
+      funFact: "Watermelon is botanically a vegetable (it's a berry)! 🌿"
+    },
+    {
+      id: 6, name: "Grapes", emoji: "🍇", category: "berries",
+      description: "Sweet or tangy, grapes are a powerhouse of antioxidants.",
+      price: "₹90/kg", season: "All Season",
+      benefits: ["Rich in resveratrol", "Good for heart", "Boosts brain health", "Anti-cancer properties"],
+      nutrition: { Calories: 69, Vitamin_C: 18, Fiber: 20, Sugar: 65 },
+      funFact: "It takes about 600 grapes to make one bottle of wine! 🍷"
+    },
+    {
+      id: 7, name: "Pineapple", emoji: "🍍", category: "tropical",
+      description: "Tropical and tangy – great for digestion and inflammation.",
+      price: "₹50/piece", season: "Monsoon",
+      benefits: ["Contains bromelain enzyme", "Reduces inflammation", "Boosts immunity", "Good for digestion"],
+      nutrition: { Calories: 50, Vitamin_C: 80, Fiber: 30, Sugar: 45 },
+      funFact: "A pineapple plant only produces one pineapple at a time! 🌿"
+    },
+    {
+      id: 8, name: "Lemon", emoji: "🍋", category: "citrus",
+      description: "A zesty citrus fruit that brightens any dish or drink.",
+      price: "₹30/6pcs", season: "All Season",
+      benefits: ["Detoxifies body", "High Vitamin C", "Aids digestion", "Freshens breath"],
+      nutrition: { Calories: 17, Vitamin_C: 85, Fiber: 50, Sugar: 10 },
+      funFact: "Lemons are a hybrid of sour orange and citron! 🍊"
+    },
+  ];
+
+  let cart = [];
+  let activeFilter = 'all';
+  let searchVal = '';
+
+  /* ===== RENDER CARDS ===== */
+  function renderFruits() {
+    const grid = document.getElementById('fruitGrid');
+    const noResults = document.getElementById('noResults');
+    let filtered = fruits.filter(f => {
+      const matchCat = activeFilter === 'all' || f.category === activeFilter;
+      const matchSearch = f.name.toLowerCase().includes(searchVal.toLowerCase());
+      return matchCat && matchSearch;
+    });
+    grid.innerHTML = '';
+    if (filtered.length === 0) { noResults.style.display = 'block'; return; }
+    noResults.style.display = 'none';
+    filtered.forEach((f, i) => {
+      const col = document.createElement('div');
+      col.className = 'col-sm-6 col-lg-3 fade-in';
+      col.style.animationDelay = (i * 0.07) + 's';
+      col.innerHTML = `
+        <div class="fruit-card" onclick="openModal(${f.id})">
+          <div class="fruit-emoji-img">${f.emoji}</div>
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <h5 class="card-title mb-0">${f.name}</h5>
+              <span class="badge-season">${f.season}</span>
+            </div>
+            <p class="card-text">${f.description}</p>
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="fruit-price">${f.price}</span>
+              <button class="btn-details" onclick="event.stopPropagation(); addToCart(${f.id})">🛒 Add</button>
+            </div>
+          </div>
+        </div>`;
+      grid.appendChild(col);
+    });
+  }
+
+  /* ===== FILTER & SEARCH ===== */
+  function setFilter(cat, btn) {
+    activeFilter = cat;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderFruits();
+  }
+  function filterFruits() {
+    searchVal = document.getElementById('searchInput').value;
+    renderFruits();
+  }
+
+  /* ===== MODAL ===== */
+  function openModal(id) {
+    const f = fruits.find(x => x.id === id);
+    document.getElementById('modalTitle').textContent = f.emoji + ' ' + f.name;
+    document.getElementById('modalBody').innerHTML = `
+      <div class="row">
+        <div class="col-md-4 text-center mb-3">
+          <div style="font-size:6rem;">${f.emoji}</div>
+          <h5 class="mt-2" style="color:var(--green);">${f.price}</h5>
+          <span class="badge-season">${f.season}</span>
+        </div>
+        <div class="col-md-8">
+          <p style="color:var(--muted)">${f.description}</p>
+          <h6 class="fw-bold mb-2">💪 Health Benefits</h6>
+          <ul class="mb-3" style="padding-left:20px; color:var(--text)">
+            ${f.benefits.map(b => `<li>${b}</li>`).join('')}
+          </ul>
+          <h6 class="fw-bold mb-2">📊 Nutrition (per 100g)</h6>
+          ${Object.entries(f.nutrition).map(([key, val]) => `
+            <div class="nutrition-bar">
+              <label>${key.replace('_', ' ')}: <strong>${val}%</strong></label>
+              <div class="progress"><div class="progress-bar" style="width:${val}%"></div></div>
+            </div>`).join('')}
+          <div class="mt-3 p-3 rounded-3" style="background:var(--light-bg); font-size:0.9rem;">
+            💡 <strong>Fun Fact:</strong> ${f.funFact}
+          </div>
+        </div>
+      </div>`;
+    document.getElementById('modalCartBtn').onclick = () => addToCart(id);
+    new bootstrap.Modal(document.getElementById('fruitModal')).show();
+  }
+
+  /* ===== CART ===== */
+  function addToCart(id) {
+    const f = fruits.find(x => x.id === id);
+    cart.push(f);
+    document.getElementById('cartCount').textContent = cart.length;
+    document.getElementById('toastMsg').textContent = f.emoji + ' ' + f.name + ' added to cart!';
+    new bootstrap.Toast(document.getElementById('cartToast')).show();
+  }
+  function showCart() {
+    alert(cart.length === 0
+      ? '🛒 Your cart is empty!'
+      : '🛒 Cart:\n' + cart.map(f => `${f.emoji} ${f.name} – ${f.price}`).join('\n'));
+  }
+
+  /* ===== DARK MODE ===== */
+  function toggleDark() {
+    document.body.classList.toggle('dark-mode');
+    const icon = document.getElementById('themeIcon');
+    icon.className = document.body.classList.contains('dark-mode') ? 'bi bi-sun' : 'bi bi-moon-stars';
+  }
+
+  /* ===== FORM VALIDATION ===== */
+  function submitForm() {
+    let valid = true;
+    const fields = [
+      { id: 'name', errId: 'nameErr', check: v => v.trim().length > 1 },
+      { id: 'email', errId: 'emailErr', check: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) },
+      { id: 'message', errId: 'msgErr', check: v => v.trim().length > 5 },
+    ];
+    fields.forEach(({ id, errId, check }) => {
+      const val = document.getElementById(id).value;
+      const err = document.getElementById(errId);
+      if (!check(val)) { err.style.display = 'block'; valid = false; }
+      else { err.style.display = 'none'; }
+    });
+    if (valid) {
+      document.getElementById('formSuccess').style.display = 'block';
+      ['name','email','message'].forEach(id => document.getElementById(id).value = '');
+      setTimeout(() => document.getElementById('formSuccess').style.display = 'none', 4000);
+    }
+  }
+
+  /* ===== INIT ===== */
+  renderFruits();
+</script>
+</body>
+</html>
